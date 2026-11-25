@@ -4,15 +4,18 @@ services:
     container_name: napco_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER}
+      POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_DB: ${DB_DATABASE}
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
-    networks:
-      - napco_net
+      - "${DB_PORT}:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7-alpine
@@ -22,9 +25,12 @@ services:
     volumes:
       - redis_data:/data
     ports:
-      - "6379:6379"
-    networks:
-      - napco_net
+      - "${REDIS_PORT}:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   backend:
     build:
@@ -33,7 +39,7 @@ services:
     container_name: napco_backend
     restart: unless-stopped
     env_file:
-      - ./backend/.env
+      - .env
     environment:
       DB_HOST: db
       REDIS_HOST: redis
@@ -43,14 +49,8 @@ services:
       redis:
         condition: service_healthy
     ports:
-      - "3001:3001"
-    networks:
-      - napco_net
+      - "${PORT}:${PORT}"
 
 volumes:
   db_data:
   redis_data:
-
-networks:
-  napco_net:
-    driver: bridge
