@@ -14,7 +14,6 @@ export class SmsService {
     this.driver = config.get<SmsDriver>('SMS_DRIVER', 'dev');
 
     if (this.driver === 'dev' && config.get('NODE_ENV') === 'production') {
-      // در حالت dev کد در پاسخ API برمی‌گردد؛ در production یعنی دور زدن کامل احراز هویت
       throw new Error('SMS_DRIVER=dev is not allowed in production');
     }
     if (this.driver === 'smsir') {
@@ -23,7 +22,6 @@ export class SmsService {
     }
   }
 
-  /** در حالت dev کد باید در پاسخ API برگردد */
   get returnsCodeInResponse(): boolean {
     return this.driver === 'dev';
   }
@@ -36,7 +34,6 @@ export class SmsService {
     await this.sendViaSmsIr(mobile, code);
   }
 
-  /** ارسال با قالب «وریفای» sms.ir؛ قالب باید پارامتری به نام Code داشته باشد (#Code#) */
   private async sendViaSmsIr(mobile: string, code: string): Promise<void> {
     const response = await fetch(SMSIR_VERIFY_URL, {
       method: 'POST',

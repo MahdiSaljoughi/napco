@@ -13,7 +13,7 @@ import { RedisService } from '../redis/redis.service';
 import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { AUTH_CONFIG, redisKeys } from './auth.constants';
-import { LoginResult } from './auth.types';
+import { ClientInfo, LoginResult } from './auth.types';
 import { OtpService } from './services/otp.service';
 import { TokenService } from './services/token.service';
 
@@ -24,29 +24,40 @@ export class AuthService {
     private readonly otpService: OtpService,
     private readonly tokenService: TokenService,
     private readonly redis: RedisService,
-  ) {}
-
-  requestOtp(mobile: string) {
-    return this.otpService.send(mobile);
+  ) {
   }
 
-  async verifyOtp(mobile: string, code: string): Promise<LoginResult> {
-    await this.otpService.verify(mobile, code);
+  requestOtp(mobile: string) {
+    return this.otpService.send(mobile, 'login');
+  }
+
+  async verifyOtp(
+    mobile: string,
+    code: string,
+    client: ClientInfo,
+  ): Promise<LoginResult> {
+    await this.otpService.verify(mobile, code, 'login');
 
     const user =
       (await this.usersService.findByMobile(mobile)) ??
       (await this.usersService.createByMobile(mobile));
+
     this.assertCanLogin(user);
 
     if (user.twoFactorEnabled && user.passwordHash) {
       return this.startPasswordChallenge(user);
     }
-    return { requiresPassword: false, ...(await this.tokenService.issueTokens(user)) };
+
+    return {
+      requiresPassword: false,
+      ...(await this.tokenService.issueTokens(user, client)),
+    };
   }
 
   async verifyPassword(
     challengeToken: string,
     password: string,
+    client: ClientInfo,
   ): Promise<LoginResult> {
     const uid = await this.redis.get(redisKeys.challenge(challengeToken));
     if (!uid) {
@@ -89,18 +100,20 @@ export class AuthService {
     }
     await this.redis.del(redisKeys.challengeAttempts(challengeToken));
 
-    return { requiresPassword: false, ...(await this.tokenService.issueTokens(user)) };
+    return {
+      requiresPassword: false,
+      ...(await this.tokenService.issueTokens(user, client)),
+    };
   }
 
-  async refresh(refreshToken: string) {
+  async refresh(refreshToken: string, client: ClientInfo) {
     const rotation = await this.tokenService.consumeRefreshToken(refreshToken);
-
     const user = await this.usersService.findByUid(rotation.uid);
     if (!user || !user.isActive) {
       await this.tokenService.revokeAllSessions(rotation.uid);
       throw new UnauthorizedException('کاربر نامعتبر است');
     }
-    return this.tokenService.issueTokens(user, rotation);
+    return this.tokenService.issueTokens(user, client, rotation);
   }
 
   logout(refreshToken: string) {
@@ -111,17 +124,30 @@ export class AuthService {
     return this.tokenService.revokeAllSessions(uid);
   }
 
-  async enableTwoFactor(user: User, password: string) {
+  listSessions(uid: string, currentSessionId: string) {
+    return this.tokenService.listSessions(uid, currentSessionId);
+  }
+
+  revokeSession(uid: string, sessionId: string) {
+    return this.tokenService.revokeSession(uid, sessionId);
+  }
+
+  revokeOtherSessions(uid: string, currentSessionId: string) {
+    return this.tokenService.revokeOtherSessions(uid, currentSessionId);
+  }
+
+  async enableTwoFactor(user: User, password: string, currentSessionId: string) {
     if (user.twoFactorEnabled) {
       throw new ConflictException(
         'احراز هویت دو مرحله‌ای قبلاً فعال شده است',
       );
     }
     const passwordHash = await bcrypt.hash(password, AUTH_CONFIG.BCRYPT_ROUNDS);
-    await this.usersService.setTwoFactor(user, { enabled: true, passwordHash });
+    await this.usersService.setTwoFactor(user, {enabled: true, passwordHash});
+    await this.tokenService.revokeOtherSessions(user.uid, currentSessionId);
   }
 
-  async disableTwoFactor(user: User, password: string) {
+  async disableTwoFactor(user: User, password: string, currentSessionId: string) {
     if (!user.twoFactorEnabled || !user.passwordHash) {
       throw new BadRequestException('احراز هویت دو مرحله‌ای فعال نیست');
     }
@@ -132,6 +158,56 @@ export class AuthService {
       enabled: false,
       passwordHash: null,
     });
+    await this.tokenService.revokeOtherSessions(user.uid, currentSessionId);
+  }
+
+  async changePassword(
+    user: User,
+    currentSessionId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    if (!user.twoFactorEnabled || !user.passwordHash) {
+      throw new BadRequestException('رمز عبوری برای حساب شما تنظیم نشده است');
+    }
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+      throw new UnauthorizedException('رمز عبور فعلی صحیح نیست');
+    }
+    if (currentPassword === newPassword) {
+      throw new BadRequestException('رمز جدید نباید با رمز فعلی یکسان باشد');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, AUTH_CONFIG.BCRYPT_ROUNDS);
+    await this.usersService.setPassword(user, passwordHash);
+    await this.tokenService.revokeOtherSessions(user.uid, currentSessionId);
+  }
+
+  async requestPasswordReset(mobile: string) {
+    const user = await this.usersService.findByMobile(mobile);
+    const eligible = Boolean(user && this.canResetPassword(user));
+    return this.otpService.send(mobile, 'reset', eligible);
+  }
+
+  async resetPassword(mobile: string, code: string, newPassword: string) {
+    await this.otpService.verify(mobile, code, 'reset');
+
+    const user = await this.usersService.findByMobile(mobile);
+    if (!user || !this.canResetPassword(user)) {
+      throw new BadRequestException('امکان بازیابی رمز عبور برای این حساب وجود ندارد');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, AUTH_CONFIG.BCRYPT_ROUNDS);
+    await this.usersService.setPassword(user, passwordHash);
+    await this.tokenService.revokeAllSessions(user.uid);
+  }
+
+  private canResetPassword(user: User): boolean {
+    return (
+      user.isActive &&
+      !user.deletedAt &&
+      user.twoFactorEnabled &&
+      Boolean(user.passwordHash)
+    );
   }
 
   private assertCanLogin(user: User) {

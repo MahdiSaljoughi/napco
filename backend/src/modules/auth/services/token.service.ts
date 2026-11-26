@@ -1,6 +1,7 @@
 import {
   Injectable,
   Logger,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -12,8 +13,10 @@ import { redisKeys } from '../auth.constants';
 import {
   AccessTokenPayload,
   AuthTokens,
+  ClientInfo,
   RefreshRotation,
   RefreshTokenPayload,
+  SessionInfo,
 } from '../auth.types';
 
 @Injectable()
@@ -37,16 +40,38 @@ export class TokenService {
 
   async issueTokens(
     user: User,
+    client: ClientInfo,
     rotation?: Pick<RefreshRotation, 'familyId' | 'nextJti'>,
   ): Promise<AuthTokens> {
     const familyId = rotation?.familyId ?? randomUUID();
     const jti = rotation?.nextJti ?? randomUUID();
+    const now = new Date().toISOString();
 
     if (!rotation) {
       await this.redis.set(redisKeys.session(familyId), jti, this.refreshTtl);
       await this.redis.addToSet(
         redisKeys.userSessions(user.uid),
         familyId,
+        this.refreshTtl,
+      );
+      await this.redis.setHash(
+        redisKeys.sessionMeta(familyId),
+        {
+          deviceName: client.deviceName,
+          ip: client.ip,
+          createdAt: now,
+          lastUsedAt: now,
+        },
+        this.refreshTtl,
+      );
+    } else {
+      await this.redis.expire(
+        redisKeys.userSessions(user.uid),
+        this.refreshTtl,
+      );
+      await this.redis.setHash(
+        redisKeys.sessionMeta(familyId),
+        { deviceName: client.deviceName, ip: client.ip, lastUsedAt: now },
         this.refreshTtl,
       );
     }
@@ -121,13 +146,16 @@ export class TokenService {
       throw new UnauthorizedException('توکن نامعتبر یا منقضی است');
     }
 
-    return {uid: payload.sub, familyId: payload.fid, nextJti};
+    return { uid: payload.sub, familyId: payload.fid, nextJti };
   }
 
   async revokeRefreshToken(token: string): Promise<void> {
     try {
       const payload = await this.verifyRefreshToken(token);
-      await this.redis.del(redisKeys.session(payload.fid));
+      await this.redis.del(
+        redisKeys.session(payload.fid),
+        redisKeys.sessionMeta(payload.fid),
+      );
       await this.redis.removeFromSet(
         redisKeys.userSessions(payload.sub),
         payload.fid,
@@ -138,8 +166,76 @@ export class TokenService {
 
   async revokeAllSessions(uid: string): Promise<void> {
     const familyIds = await this.redis.setMembers(redisKeys.userSessions(uid));
-    const keys = familyIds.map((id) => redisKeys.session(id));
+    const keys = familyIds.flatMap((id) => [
+      redisKeys.session(id),
+      redisKeys.sessionMeta(id),
+    ]);
     await this.redis.del(...keys, redisKeys.userSessions(uid));
+  }
+
+  async revokeOtherSessions(uid: string, keepSessionId: string): Promise<void> {
+    const familyIds = (
+      await this.redis.setMembers(redisKeys.userSessions(uid))
+    ).filter((id) => id !== keepSessionId);
+    if (!familyIds.length) return;
+
+    await this.redis.del(
+      ...familyIds.flatMap((id) => [
+        redisKeys.session(id),
+        redisKeys.sessionMeta(id),
+      ]),
+    );
+    await this.redis.removeFromSet(redisKeys.userSessions(uid), ...familyIds);
+  }
+
+  async revokeSession(uid: string, sessionId: string): Promise<void> {
+    const owned = await this.redis.isSetMember(
+      redisKeys.userSessions(uid),
+      sessionId,
+    );
+    if (!owned) throw new NotFoundException('نشست پیدا نشد');
+
+    await this.redis.del(
+      redisKeys.session(sessionId),
+      redisKeys.sessionMeta(sessionId),
+    );
+    await this.redis.removeFromSet(redisKeys.userSessions(uid), sessionId);
+  }
+
+  async listSessions(
+    uid: string,
+    currentSessionId: string,
+  ): Promise<SessionInfo[]> {
+    const familyIds = await this.redis.setMembers(redisKeys.userSessions(uid));
+
+    const rows = await Promise.all(
+      familyIds.map(async (id) => {
+        const [alive, meta] = await Promise.all([
+          this.redis.get(redisKeys.session(id)),
+          this.redis.getHash(redisKeys.sessionMeta(id)),
+        ]);
+        return { id, alive: Boolean(alive), meta };
+      }),
+    );
+
+    const stale = rows.filter((r) => !r.alive).map((r) => r.id);
+    if (stale.length) {
+      await this.redis.removeFromSet(redisKeys.userSessions(uid), ...stale);
+    }
+
+    return rows
+      .filter((r) => r.alive)
+      .map(({ id, meta }) => ({
+        id,
+        deviceName: meta.deviceName ?? 'دستگاه ناشناس',
+        ip: meta.ip ?? '-',
+        createdAt: meta.createdAt ?? meta.lastUsedAt ?? null,
+        lastUsedAt: meta.lastUsedAt ?? null,
+        current: id === currentSessionId,
+      }))
+      .sort((a, b) =>
+        (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? ''),
+      );
   }
 
   private async verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {

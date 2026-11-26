@@ -31,4 +31,19 @@ export interface RefreshRotation {
   nextJti: string;
 }
 
-export type AuthenticatedRequest = Request & { user: User };
+export interface ClientInfo {
+  ip: string;
+  userAgent: string;
+  deviceName: string;
+}
+
+export interface SessionInfo {
+  id: string;
+  deviceName: string;
+  ip: string;
+  createdAt: string | null;
+  lastUsedAt: string | null;
+  current: boolean;
+}
+
+export type AuthenticatedRequest = Request & { user: User; sessionId: string };

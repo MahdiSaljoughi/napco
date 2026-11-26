@@ -1,9 +1,10 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
+  private readonly logger = new Logger(RedisService.name);
   private readonly client: Redis;
 
   constructor(config: ConfigService) {
@@ -12,6 +13,9 @@ export class RedisService implements OnModuleDestroy {
       port: Number(config.get('REDIS_PORT', 6379)),
       password: config.get<string>('REDIS_PASSWORD') || undefined,
     });
+    this.client.on('error', (err) =>
+      this.logger.error(`Redis error: ${err.message}`),
+    );
   }
 
   get(key: string): Promise<string | null> {
@@ -60,16 +64,31 @@ export class RedisService implements OnModuleDestroy {
   }
 
   async addToSet(key: string, member: string, ttlSeconds: number): Promise<void> {
-    await this.client.sadd(key, member);
-    await this.client.expire(key, ttlSeconds);
+    await this.client.multi().sadd(key, member).expire(key, ttlSeconds).exec();
   }
 
-  removeFromSet(key: string, member: string): Promise<number> {
-    return this.client.srem(key, member);
+  removeFromSet(key: string, ...members: string[]): Promise<number> {
+    return this.client.srem(key, ...members);
   }
 
   setMembers(key: string): Promise<string[]> {
     return this.client.smembers(key);
+  }
+
+  async isSetMember(key: string, member: string): Promise<boolean> {
+    return (await this.client.sismember(key, member)) === 1;
+  }
+
+  async setHash(
+    key: string,
+    fields: Record<string, string>,
+    ttlSeconds: number,
+  ): Promise<void> {
+    await this.client.multi().hset(key, fields).expire(key, ttlSeconds).exec();
+  }
+
+  getHash(key: string): Promise<Record<string, string>> {
+    return this.client.hgetall(key);
   }
 
   async onModuleDestroy() {

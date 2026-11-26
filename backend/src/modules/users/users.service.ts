@@ -9,7 +9,6 @@ export class UsersService {
     @InjectRepository(User) private readonly usersRepository: Repository<User>,
   ) {}
 
-  /** کاربر حذف‌شده (soft delete) هم برگردانده می‌شود تا هنگام ورود قابل تشخیص باشد */
   findByMobile(mobile: string) {
     return this.usersRepository.findOne({
       where: { mobile },
@@ -33,5 +32,9 @@ export class UsersService {
       twoFactorEnabled: settings.enabled,
       passwordHash: settings.passwordHash,
     });
+  }
+
+  async setPassword(user: User, passwordHash: string) {
+    await this.usersRepository.update(user.id, { passwordHash });
   }
 }
