@@ -1,4 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { UserRole } from '../../../common/enums/user-role.enum';
 
@@ -31,6 +32,7 @@ export class User extends BaseEntity {
   })
   email?: string | null;
 
+  @Exclude()
   @Column({
     name: 'password_hash',
     type: 'varchar',
