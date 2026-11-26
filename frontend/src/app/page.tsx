@@ -1,5 +1,10 @@
-import { AppRoot } from "@/components/AppRoot";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
-  return <AppRoot />;
+  return (
+    <>
+      <div>Home</div>
+      <Button>YES</Button>
+    </>
+  );
 }
