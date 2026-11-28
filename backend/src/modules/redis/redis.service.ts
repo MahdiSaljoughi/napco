@@ -59,11 +59,22 @@ export class RedisService implements OnModuleDestroy {
         return 1
       end
       return 0`;
-    const result = await this.client.eval(script, 1, key, expected, next, ttlSeconds);
+    const result = await this.client.eval(
+      script,
+      1,
+      key,
+      expected,
+      next,
+      ttlSeconds,
+    );
     return result === 1;
   }
 
-  async addToSet(key: string, member: string, ttlSeconds: number): Promise<void> {
+  async addToSet(
+    key: string,
+    member: string,
+    ttlSeconds: number,
+  ): Promise<void> {
     await this.client.multi().sadd(key, member).expire(key, ttlSeconds).exec();
   }
 

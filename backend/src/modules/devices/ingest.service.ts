@@ -65,7 +65,8 @@ export class IngestService {
           deviceId: device.id,
           storageKey: stored.storageKey,
           sizeBytes: stored.sizeBytes,
-          contentType: (req.headers['content-type'] ?? '').slice(0, 255) || null,
+          contentType:
+            (req.headers['content-type'] ?? '').slice(0, 255) || null,
           sourceIp: (req.ip ?? '').slice(0, 64) || null,
         }),
       );

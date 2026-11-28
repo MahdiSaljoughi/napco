@@ -1,6 +1,10 @@
 import { NestFactory, Reflector } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { ClassSerializerInterceptor, ValidationPipe, VersioningType } from '@nestjs/common';
+import {
+  ClassSerializerInterceptor,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
 import type { IncomingMessage } from 'http';
 import { AppModule } from './app.module';
 
@@ -23,7 +27,10 @@ async function bootstrap() {
 
   const trustProxy = process.env.TRUST_PROXY;
   if (trustProxy) {
-    app.set('trust proxy', Number.isNaN(Number(trustProxy)) ? trustProxy : Number(trustProxy));
+    app.set(
+      'trust proxy',
+      Number.isNaN(Number(trustProxy)) ? trustProxy : Number(trustProxy),
+    );
   }
 
   app.useBodyParser('json', {

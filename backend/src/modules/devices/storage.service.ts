@@ -55,7 +55,11 @@ export class StorageService implements OnModuleInit {
     });
 
     try {
-      await pipeline(source, limiter, createWriteStream(target, { flags: 'wx' }));
+      await pipeline(
+        source,
+        limiter,
+        createWriteStream(target, { flags: 'wx' }),
+      );
     } catch (error) {
       await rm(target, { force: true });
       throw error;

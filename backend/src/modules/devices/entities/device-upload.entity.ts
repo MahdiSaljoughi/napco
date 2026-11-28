@@ -29,7 +29,12 @@ export class DeviceUpload extends BaseEntity {
   })
   sizeBytes!: number;
 
-  @Column({ name: 'content_type', type: 'varchar', length: 255, nullable: true })
+  @Column({
+    name: 'content_type',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   contentType!: string | null;
 
   @Column({ name: 'source_ip', type: 'varchar', length: 64, nullable: true })

@@ -24,8 +24,7 @@ export class AuthService {
     private readonly otpService: OtpService,
     private readonly tokenService: TokenService,
     private readonly redis: RedisService,
-  ) {
-  }
+  ) {}
 
   requestOtp(mobile: string) {
     return this.otpService.send(mobile, 'login');
@@ -61,7 +60,9 @@ export class AuthService {
   ): Promise<LoginResult> {
     const uid = await this.redis.get(redisKeys.challenge(challengeToken));
     if (!uid) {
-      throw new UnauthorizedException('مهلت ورود تمام شده، دوباره کد دریافت کنید');
+      throw new UnauthorizedException(
+        'مهلت ورود تمام شده، دوباره کد دریافت کنید',
+      );
     }
 
     const attempts = await this.redis.incr(
@@ -96,7 +97,9 @@ export class AuthService {
 
     const removed = await this.redis.del(redisKeys.challenge(challengeToken));
     if (removed !== 1) {
-      throw new UnauthorizedException('مهلت ورود تمام شده، دوباره کد دریافت کنید');
+      throw new UnauthorizedException(
+        'مهلت ورود تمام شده، دوباره کد دریافت کنید',
+      );
     }
     await this.redis.del(redisKeys.challengeAttempts(challengeToken));
 
@@ -136,18 +139,24 @@ export class AuthService {
     return this.tokenService.revokeOtherSessions(uid, currentSessionId);
   }
 
-  async enableTwoFactor(user: User, password: string, currentSessionId: string) {
+  async enableTwoFactor(
+    user: User,
+    password: string,
+    currentSessionId: string,
+  ) {
     if (user.twoFactorEnabled) {
-      throw new ConflictException(
-        'احراز هویت دو مرحله‌ای قبلاً فعال شده است',
-      );
+      throw new ConflictException('احراز هویت دو مرحله‌ای قبلاً فعال شده است');
     }
     const passwordHash = await bcrypt.hash(password, AUTH_CONFIG.BCRYPT_ROUNDS);
-    await this.usersService.setTwoFactor(user, {enabled: true, passwordHash});
+    await this.usersService.setTwoFactor(user, { enabled: true, passwordHash });
     await this.tokenService.revokeOtherSessions(user.uid, currentSessionId);
   }
 
-  async disableTwoFactor(user: User, password: string, currentSessionId: string) {
+  async disableTwoFactor(
+    user: User,
+    password: string,
+    currentSessionId: string,
+  ) {
     if (!user.twoFactorEnabled || !user.passwordHash) {
       throw new BadRequestException('احراز هویت دو مرحله‌ای فعال نیست');
     }
@@ -177,7 +186,10 @@ export class AuthService {
       throw new BadRequestException('رمز جدید نباید با رمز فعلی یکسان باشد');
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, AUTH_CONFIG.BCRYPT_ROUNDS);
+    const passwordHash = await bcrypt.hash(
+      newPassword,
+      AUTH_CONFIG.BCRYPT_ROUNDS,
+    );
     await this.usersService.setPassword(user, passwordHash);
     await this.tokenService.revokeOtherSessions(user.uid, currentSessionId);
   }
@@ -193,10 +205,15 @@ export class AuthService {
 
     const user = await this.usersService.findByMobile(mobile);
     if (!user || !this.canResetPassword(user)) {
-      throw new BadRequestException('امکان بازیابی رمز عبور برای این حساب وجود ندارد');
+      throw new BadRequestException(
+        'امکان بازیابی رمز عبور برای این حساب وجود ندارد',
+      );
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, AUTH_CONFIG.BCRYPT_ROUNDS);
+    const passwordHash = await bcrypt.hash(
+      newPassword,
+      AUTH_CONFIG.BCRYPT_ROUNDS,
+    );
     await this.usersService.setPassword(user, passwordHash);
     await this.tokenService.revokeAllSessions(user.uid);
   }

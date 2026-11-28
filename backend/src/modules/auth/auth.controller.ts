@@ -30,8 +30,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {
-  }
+  constructor(private readonly authService: AuthService) {}
 
   @Throttle(AUTH_THROTTLE.REQUEST_OTP)
   @Post('otp/request')
@@ -163,6 +162,10 @@ export class AuthController {
   @Post('password/reset')
   @HttpCode(HttpStatus.NO_CONTENT)
   resetPassword(@Body() dto: ResetPasswordDto) {
-    return this.authService.resetPassword(dto.mobile, dto.code, dto.newPassword);
+    return this.authService.resetPassword(
+      dto.mobile,
+      dto.code,
+      dto.newPassword,
+    );
   }
 }

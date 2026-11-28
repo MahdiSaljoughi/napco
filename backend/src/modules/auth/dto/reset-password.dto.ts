@@ -7,12 +7,12 @@ export class ResetPasswordDto {
   @IsIranMobile()
   mobile!: string;
 
-  @Transform(({value}) => toEnglishDigits(value))
-  @Matches(/^\d{6}$/, {message: 'کد باید ۶ رقم باشد'})
+  @Transform(({ value }) => toEnglishDigits(value))
+  @Matches(/^\d{6}$/, { message: 'کد باید ۶ رقم باشد' })
   code!: string;
 
   @IsString()
-  @MinLength(8, {message: 'رمز عبور حداقل ۸ کاراکتر باشد'})
+  @MinLength(8, { message: 'رمز عبور حداقل ۸ کاراکتر باشد' })
   @MaxLength(72)
   newPassword!: string;
 }

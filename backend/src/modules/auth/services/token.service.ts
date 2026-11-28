@@ -140,7 +140,9 @@ export class TokenService {
         redisKeys.session(payload.fid),
       );
       if (sessionStillExists) {
-        this.logger.warn(`Refresh token reuse detected for user ${payload.sub}`);
+        this.logger.warn(
+          `Refresh token reuse detected for user ${payload.sub}`,
+        );
         await this.revokeAllSessions(payload.sub);
       }
       throw new UnauthorizedException('توکن نامعتبر یا منقضی است');
@@ -160,8 +162,7 @@ export class TokenService {
         redisKeys.userSessions(payload.sub),
         payload.fid,
       );
-    } catch {
-    }
+    } catch {}
   }
 
   async revokeAllSessions(uid: string): Promise<void> {
@@ -233,12 +234,12 @@ export class TokenService {
         lastUsedAt: meta.lastUsedAt ?? null,
         current: id === currentSessionId,
       }))
-      .sort((a, b) =>
-        (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? ''),
-      );
+      .sort((a, b) => (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? ''));
   }
 
-  private async verifyRefreshToken(token: string): Promise<RefreshTokenPayload> {
+  private async verifyRefreshToken(
+    token: string,
+  ): Promise<RefreshTokenPayload> {
     try {
       const payload = await this.jwt.verifyAsync<RefreshTokenPayload>(token, {
         secret: this.refreshSecret,
