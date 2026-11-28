@@ -1,10 +1,11 @@
-import { Button } from "@/components/ui/button";
+import { MainHeader } from "@/components/main/main-header";
 
 export default function Home() {
   return (
-    <>
+    <div>
+      <MainHeader />
+
       <div>Home</div>
-      <Button>YES</Button>
-    </>
+    </div>
   );
 }
