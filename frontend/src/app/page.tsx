@@ -18,13 +18,41 @@ import {
   BarChart3,
   CheckCircle2,
 } from "lucide-react";
-import Link from 'next/link'
+import Link from "next/link";
 
 const LIVE_DETECTIONS = [
-  { id: "NAP-04", type: "خودرو سواری", speed: 94, lane: "خط ۱", icon: Car, overLimit: false },
-  { id: "NAP-04", type: "کامیون و کشنده", speed: 78, lane: "خط ۲", icon: Truck, overLimit: false },
-  { id: "NAP-04", type: "وانت / نیمه‌سنگین", speed: 86, lane: "خط ۱", icon: Truck, overLimit: false },
-  { id: "NAP-04", type: "موتورسیکلت", speed: 112, lane: "خط ۱", icon: Bike, overLimit: true },
+  {
+    id: "NAP-04",
+    type: "خودرو سواری",
+    speed: 94,
+    lane: "خط ۱",
+    icon: Car,
+    overLimit: false,
+  },
+  {
+    id: "NAP-04",
+    type: "کامیون و کشنده",
+    speed: 78,
+    lane: "خط ۲",
+    icon: Truck,
+    overLimit: false,
+  },
+  {
+    id: "NAP-04",
+    type: "وانت / نیمه‌سنگین",
+    speed: 86,
+    lane: "خط ۱",
+    icon: Truck,
+    overLimit: false,
+  },
+  {
+    id: "NAP-04",
+    type: "موتورسیکلت",
+    speed: 112,
+    lane: "خط ۱",
+    icon: Bike,
+    overLimit: true,
+  },
 ];
 
 export default function Home() {
@@ -78,8 +106,12 @@ export default function Home() {
 
                 <p className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
                   ترددشمارهای نسل جدید{" "}
-                  <strong className="text-foreground font-semibold">NAPCO</strong>{" "}
-                  با نصب مستقیم درون سطح آسفالت و ترکیب سنسورهای مغناطیسی با ماژول موقعیت‌یاب دقیق، سرعت لحظه‌ای، کلاس وسیله نقلیه و حجم ترافیک را با دقت صنعتی به مرکز کنترل ارسال می‌کنند.
+                  <strong className="text-foreground font-semibold">
+                    NAPCO
+                  </strong>{" "}
+                  با نصب مستقیم درون سطح آسفالت و ترکیب سنسورهای مغناطیسی با
+                  ماژول موقعیت‌یاب دقیق، سرعت لحظه‌ای، کلاس وسیله نقلیه و حجم
+                  ترافیک را با دقت صنعتی به مرکز کنترل ارسال می‌کنند.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -146,7 +178,9 @@ export default function Home() {
                     <div className="flex justify-between text-[11px] font-mono text-muted-foreground z-10">
                       <span>35.7542° N, 51.3781° E</span>
                       <span className="text-primary font-semibold">
-                        {pulseTrigger ? "SIGNAL DETECTED!" : "MAG-SENSOR: ACTIVE"}
+                        {pulseTrigger
+                          ? "SIGNAL DETECTED!"
+                          : "MAG-SENSOR: ACTIVE"}
                       </span>
                     </div>
 
@@ -154,12 +188,16 @@ export default function Home() {
                       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
                         <span
                           className={`absolute rounded-full bg-primary/30 transition-all duration-500 ${
-                            pulseTrigger ? "w-16 h-16 opacity-90" : "w-10 h-10 animate-ping opacity-50"
+                            pulseTrigger
+                              ? "w-16 h-16 opacity-90"
+                              : "w-10 h-10 animate-ping opacity-50"
                           }`}
                         />
                         <div
                           className={`w-4 h-4 rounded-full border-2 border-background shadow-md transition-transform duration-300 ${
-                            pulseTrigger ? "scale-125 bg-[var(--chart-2)]" : "bg-primary"
+                            pulseTrigger
+                              ? "scale-125 bg-[var(--chart-2)]"
+                              : "bg-primary"
                           }`}
                         />
                       </div>
@@ -219,7 +257,9 @@ export default function Home() {
                       <div className="text-left">
                         <div
                           className={`text-xl sm:text-2xl font-black font-mono transition-colors ${
-                            currentVehicle.overLimit ? "text-destructive" : "text-primary"
+                            currentVehicle.overLimit
+                              ? "text-destructive"
+                              : "text-primary"
                           }`}
                         >
                           {currentVehicle.speed}{" "}
@@ -239,13 +279,17 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="features" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section
+          id="features"
+          className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
             <h2 className="text-2xl sm:text-4xl font-extrabold text-foreground">
               قابلیت‌های کلیدی سخت‌افزار و سامانه NAPCO
             </h2>
             <p className="text-muted-foreground text-sm sm:text-base">
-              طراحی‌شده برای شرایط سخت جاده‌ای با کمترین نیاز به نگهداری و بیشترین دقت در تحلیل داده‌های ترافیکی
+              طراحی‌شده برای شرایط سخت جاده‌ای با کمترین نیاز به نگهداری و
+              بیشترین دقت در تحلیل داده‌های ترافیکی
             </p>
           </div>
 
@@ -314,7 +358,8 @@ export default function Home() {
                 معماری عملکرد سامانه NAPCO
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base">
-                از لحظه عبور خودرو از روی آسفالت تا نمایش گزارش در داشبورد مدیریتی
+                از لحظه عبور خودرو از روی آسفالت تا نمایش گزارش در داشبورد
+                مدیریتی
               </p>
             </div>
 
@@ -383,7 +428,8 @@ export default function Home() {
                 آماده پایش هوشمند محورهای مواصلاتی هستید؟
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-                وضعیت سنسورهای نصب‌شده در سطح شهر و جاده‌ها را به‌صورت زنده روی نقشه بررسی کنید یا گزارش‌های تجمیعی تردد را دریافت نمایید.
+                وضعیت سنسورهای نصب‌شده در سطح شهر و جاده‌ها را به‌صورت زنده روی
+                نقشه بررسی کنید یا گزارش‌های تجمیعی تردد را دریافت نمایید.
               </p>
               <div className="flex flex-wrap justify-center lg:justify-start gap-4 pt-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
@@ -399,7 +445,7 @@ export default function Home() {
 
             <div className="flex flex-col sm:flex-row gap-3 shrink-0 relative">
               <a
-                href="/dashboard"
+                href="/account"
                 className="px-7 py-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm sm:text-base text-center transition-all shadow-md shadow-primary/20"
               >
                 مشاهده نقشه زنده سنسورها

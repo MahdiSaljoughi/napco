@@ -18,7 +18,6 @@ export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
   tokenType: "Bearer";
-  /** ثانیه تا انقضای accessToken */
   expiresIn: number;
 }
 
@@ -29,8 +28,38 @@ export type LoginResult =
 export interface OtpResponse {
   expiresIn: number;
   resendAfter: number;
-  /** فقط وقتی SMS_DRIVER=dev باشد برمی‌گردد */
   code?: string;
+}
+
+export interface Device {
+  uid: string;
+  code: string;
+  name: string;
+  isActive: boolean;
+  lastSeenAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DeviceUpload {
+  uid: string;
+  sizeBytes: number;
+  contentType: string | null;
+  sourceIp: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DeviceUploadDetail extends DeviceUpload {
+  preview: string;
+  truncated: boolean;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export interface Session {

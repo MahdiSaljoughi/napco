@@ -5,7 +5,6 @@ const KEY = "app.auth.v1";
 export interface StoredTokens {
   accessToken: string;
   refreshToken: string;
-  /** زمان انقضای accessToken به میلی‌ثانیه (epoch) */
   accessExpiresAt: number;
 }
 
@@ -14,7 +13,6 @@ const listeners = new Set<Listener>();
 const emit = () => listeners.forEach((l) => l());
 
 if (typeof window !== "undefined") {
-  // همگام‌سازی بین تب‌ها (لاگین/لاگ‌اوت در تب دیگر)
   window.addEventListener("storage", (e) => {
     if (e.key === KEY) emit();
   });
@@ -35,7 +33,6 @@ export const tokenStore = {
         return parsed as StoredTokens;
       }
     } catch {
-      /* خراب یا غیرقابل‌دسترس */
     }
     return null;
   },
@@ -49,7 +46,6 @@ export const tokenStore = {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(stored));
     } catch {
-      /* حالت private یا پر بودن storage */
     }
     emit();
     return stored;
@@ -59,7 +55,6 @@ export const tokenStore = {
     try {
       window.localStorage.removeItem(KEY);
     } catch {
-      /* ignore */
     }
     emit();
   },

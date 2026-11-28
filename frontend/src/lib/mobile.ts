@@ -11,7 +11,6 @@ export function toFaDigits(input: string | number): string {
   return String(input).replace(/\d/g, (d) => FA[Number(d)]);
 }
 
-/** همان نرمال‌سازی بک‌اند (normalizeIranMobile) تا خطای اعتبارسنجی اضافه نگیریم. */
 export function normalizeMobile(input: string): string {
   let m = toEnglishDigits(input).replace(/[\s\-()]/g, "");
   if (m.startsWith("+98")) m = "0" + m.slice(3);
@@ -23,7 +22,6 @@ export function normalizeMobile(input: string): string {
 
 export const isValidMobile = (m: string) => /^09\d{9}$/.test(m);
 
-/** ۰۹۱۲۳۴۵۶۷۸۹ → ۰۹۱۲ ۳۴۵ ۶۷۸۹ */
 export function formatMobile(m: string): string {
   const d = normalizeMobile(m);
   if (!isValidMobile(d)) return toFaDigits(m);

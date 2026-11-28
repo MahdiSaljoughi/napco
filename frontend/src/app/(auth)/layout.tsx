@@ -7,7 +7,6 @@ import { FullScreenSpinner } from "@/components/full-screen-state";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/lib/auth-context";
 
-/** شش خانه‌ی کد تأیید؛ نماد همان چیزی که کاربر در این صفحه‌ها تجربه می‌کند. */
 function CodeMotif() {
   const digits = ["۴", "۸", "۲", "۹", "", ""];
   return (

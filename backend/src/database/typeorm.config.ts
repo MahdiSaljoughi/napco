@@ -1,4 +1,6 @@
 import { DataSourceOptions } from 'typeorm';
+import { DeviceUpload } from '../modules/devices/entities/device-upload.entity';
+import { Device } from '../modules/devices/entities/device.entity';
 import { User } from '../modules/users/entities/user.entity';
 
 export const buildTypeOrmOptions = (
@@ -12,6 +14,7 @@ export const buildTypeOrmOptions = (
   database: env.DB_DATABASE,
   synchronize: false,
   logging: false,
-  entities: [User],
+  entities: [User, Device, DeviceUpload],
+  migrationsRun: env.DB_RUN_MIGRATIONS === 'true',
   migrations: [__dirname + '/migrations/*{.ts,.js}'],
 });

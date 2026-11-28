@@ -8,7 +8,6 @@ export class ApiError extends Error {
   }
 }
 
-/** پیام فارسی قابل‌نمایش برای هر خطایی که از fetch/API می‌آید. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
   if (error instanceof TypeError) {
@@ -17,7 +16,6 @@ export function errorMessage(error: unknown): string {
   return "مشکلی پیش آمد. دوباره تلاش کنید.";
 }
 
-/** Nest خطای ValidationPipe را به‌صورت آرایه‌ی message برمی‌گرداند. */
 export function parseNestMessage(body: unknown, status: number): string {
   const fallback =
     status >= 500

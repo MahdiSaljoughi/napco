@@ -17,7 +17,19 @@ export function formatDate(iso: string | null | undefined): string {
   return Number.isNaN(d.getTime()) ? "—" : dateOnly.format(d);
 }
 
-/** «۵ دقیقه پیش»، «دیروز»، و برای قدیمی‌تر از یک ماه تاریخ کامل. */
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return "—";
+  if (bytes < 1024) return `${bytes.toLocaleString("fa-IR")} بایت`;
+  const units = ["کیلوبایت", "مگابایت", "گیگابایت"];
+  let value = bytes / 1024;
+  let index = 0;
+  while (value >= 1024 && index < units.length - 1) {
+    value /= 1024;
+    index += 1;
+  }
+  return `${value.toLocaleString("fa-IR", { maximumFractionDigits: 1 })} ${units[index]}`;
+}
+
 export function formatRelative(iso: string | null | undefined): string {
   if (!iso) return "—";
   const t = Date.parse(iso);

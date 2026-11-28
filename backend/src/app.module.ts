@@ -9,6 +9,7 @@ import { UsersModule } from './modules/users/users.module';
 import { buildTypeOrmOptions } from './database/typeorm.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { RedisModule } from './modules/redis/redis.module';
+import { DevicesModule } from './modules/devices/devices.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { RedisModule } from './modules/redis/redis.module';
           DB_USERNAME: config.getOrThrow('DB_USERNAME'),
           DB_PASSWORD: config.getOrThrow('DB_PASSWORD'),
           DB_DATABASE: config.getOrThrow('DB_DATABASE'),
+          DB_RUN_MIGRATIONS: config.get('DB_RUN_MIGRATIONS'),
         }),
       }),
     }),
@@ -32,6 +34,7 @@ import { RedisModule } from './modules/redis/redis.module';
     RedisModule,
     UsersModule,
     AuthModule,
+    DevicesModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -30,7 +30,6 @@ interface AuthContextValue extends AuthState {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-/** وضعیت بعدی را از روی توکن ذخیره‌شده می‌سازد؛ خودش setState نمی‌کند. */
 async function fetchAuthState(): Promise<AuthState> {
   if (!hasStoredSession()) return { status: "anonymous", user: null };
   try {
@@ -41,7 +40,6 @@ async function fetchAuthState(): Promise<AuthState> {
       tokenStore.clear();
       return { status: "anonymous", user: null };
     }
-    // شبکه/سرور: نشست را نگه می‌داریم و اجازه‌ی تلاش دوباره می‌دهیم
     return { status: "error", user: null };
   }
 }
@@ -49,7 +47,6 @@ async function fetchAuthState(): Promise<AuthState> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading", user: null });
 
-  // اگر کاربر قبلاً لود شده و فقط رفرش ناموفق بوده، وضعیت فعلی را خراب نکن
   const apply = useCallback(
     (next: AuthState) => setState((s) => (next.status === "error" && s.user ? s : next)),
     [],
@@ -67,7 +64,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [apply]);
 
-  // خروج در تب دیگر یا باطل شدن نشست → این تب هم خارج شود
   useEffect(
     () =>
       tokenStore.subscribe(() => {
@@ -89,13 +85,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     const tokens = tokenStore.read();
-    tokenStore.clear(); // اول UI را خارج کن، بعد سرور را خبر کن
+    tokenStore.clear();
     setState({ status: "anonymous", user: null });
     if (tokens) {
       try {
         await publicRequest("/auth/logout", { refreshToken: tokens.refreshToken });
       } catch {
-        /* اهمیتی ندارد؛ توکن محلی پاک شده است */
       }
     }
   }, []);

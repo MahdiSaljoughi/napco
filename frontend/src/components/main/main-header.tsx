@@ -16,10 +16,14 @@ const NAV_ITEMS = [
   { label: "معماری", href: "/#architecture" },
 ];
 
+const DEVICES_ITEM = { label: "دستگاه‌ها", href: "/devices" };
+
 export const MainHeader = () => {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const canManageDevices = user?.role === "admin" || user?.role === "operator";
+  const navItems = canManageDevices ? [...NAV_ITEMS, DEVICES_ITEM] : NAV_ITEMS;
 
   return (
     <header
@@ -33,8 +37,9 @@ export const MainHeader = () => {
           </Link>
 
           <nav className="hidden md:flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const isActive = item.href === "/" && pathname === "/";
+            {navItems.map((item) => {
+              const isActive =
+                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
@@ -100,8 +105,9 @@ export const MainHeader = () => {
 
       {mobileOpen && (
         <div className="md:hidden border-t border-border bg-card px-4 py-3 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const isActive = item.href === "/" && pathname === "/";
+          {navItems.map((item) => {
+            const isActive =
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}

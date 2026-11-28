@@ -103,7 +103,7 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => (busy && !o ? undefined : onOpenChange(o))}>
       <DialogContent
-        showClose={false}
+        showCloseButton={false}
         className="rounded-2xl border-border bg-card text-card-foreground shadow-xl sm:max-w-md"
       >
         <DialogHeader className="gap-2.5 text-right">

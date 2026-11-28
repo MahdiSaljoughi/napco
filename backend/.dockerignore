@@ -1,8 +1,11 @@
 node_modules
 dist
+storage
 .git
 .gitignore
-.env.example
+.env
+.env.*
 Dockerfile
 npm-debug.log
 README.md
+.dockerignore

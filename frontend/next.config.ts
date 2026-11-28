@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const nextConfig: NextConfig = {
-  /* config options here */
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
@@ -16,6 +15,7 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
+    if (!BACKEND_URL) return [];
     return [
       {
         source: "/api/:path*",
