@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, KeyRound, ShieldAlert } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "@/components/ui/toast";
 import { useState, type SyntheticEvent } from "react";
 import { useCountdown } from "@/hooks/use-countdown";
 import { publicRequest } from "@/lib/api";
@@ -61,7 +61,10 @@ export function ForgotFlow() {
       resend.start(res.resendAfter);
       setCode("");
       setStep("reset");
-      if (isResend) toast.success("درخواست ارسال کد ثبت شد");
+      if (isResend) toast.add({
+        type: "success",
+        title: "درخواست ارسال کد ثبت شد",
+      });
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -91,7 +94,9 @@ export function ForgotFlow() {
         code,
         newPassword: password,
       });
-      toast.success("رمز عبور تغییر کرد", {
+      toast.add({
+        type: "success",
+        title: "رمز عبور تغییر کرد",
         description: "همه‌ی نشست‌های قبلی بسته شدند. دوباره وارد شوید.",
       });
       router.replace("/login");
@@ -104,10 +109,24 @@ export function ForgotFlow() {
 
   if (step === "mobile") {
     return (
-      <form noValidate className="flex flex-col gap-6" onSubmit={onMobileSubmit}>
-        <header className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold">بازیابی رمز عبور</h1>
-          <p className="text-muted-foreground">
+      <form
+        noValidate
+        className="flex flex-col gap-6 rounded-2xl bg-card text-card-foreground border border-border p-6 sm:p-7 shadow-sm"
+        onSubmit={onMobileSubmit}
+      >
+        <header className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center justify-center size-11 rounded-xl bg-primary/10 text-primary border border-primary/20">
+              <ShieldAlert className="size-5" />
+            </div>
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
+              مرحله ۱
+            </span>
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+            بازیابی رمز عبور
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
             این گزینه برای حساب‌هایی است که ورود دو مرحله‌ای دارند. کد تأیید را به موبایل شما می‌فرستیم.
           </p>
         </header>
@@ -125,13 +144,13 @@ export function ForgotFlow() {
 
         <FormAlert message={error} />
 
-        <div className="flex flex-col gap-2">
-          <Button type="submit" size="lg" className="w-full" loading={busy}>
+        <div className="flex flex-col gap-2.5 pt-1">
+          <Button type="submit" size="lg" className="w-full py-5 rounded-xl font-bold shadow-xs" loading={busy}>
             دریافت کد
           </Button>
           <Link
             href="/login"
-            className="py-2 text-center text-sm text-primary underline-offset-4 hover:underline"
+            className="py-2 text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             بازگشت به ورود
           </Link>
@@ -141,21 +160,39 @@ export function ForgotFlow() {
   }
 
   return (
-    <form noValidate className="flex flex-col gap-6" onSubmit={onResetSubmit}>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">رمز عبور جدید</h1>
-        <p className="text-muted-foreground">
+    <form
+      noValidate
+      className="flex flex-col gap-6 rounded-2xl bg-card text-card-foreground border border-border p-6 sm:p-7 shadow-sm"
+      onSubmit={onResetSubmit}
+    >
+      <header className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center justify-center size-11 rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <KeyRound className="size-5" />
+          </div>
+          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-primary/10 text-primary">
+            مرحله ۲
+          </span>
+        </div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+          رمز عبور جدید
+        </h1>
+        <p className="text-sm text-muted-foreground leading-relaxed">
           اگر برای{" "}
-          <span dir="ltr" className="inline-block font-medium text-foreground">
+          <span
+            dir="ltr"
+            className="inline-block font-semibold text-foreground px-1.5 py-0.5 rounded-md bg-muted/80"
+          >
             {formatMobile(mobile)}
           </span>{" "}
           رمز عبور فعال باشد، کد تأیید پیامک می‌شود. اگر پیامکی نرسید، شماره را بررسی کنید.
         </p>
         <div>
           <Button
+            type="button"
             size="sm"
             variant="ghost"
-            className="-ms-2"
+            className="-ms-2 rounded-lg text-muted-foreground hover:text-foreground"
             onClick={() => {
               setMobileInput(mobile);
               setStep("mobile");
@@ -202,16 +239,22 @@ export function ForgotFlow() {
 
       <FormAlert message={error} />
 
-      <div className="flex flex-col gap-3">
-        <Button type="submit" size="lg" className="w-full" loading={busy}>
+      <div className="flex flex-col gap-3 pt-1">
+        <Button type="submit" size="lg" className="w-full py-5 rounded-xl font-bold shadow-xs" loading={busy}>
           تغییر رمز عبور
         </Button>
         {resend.remaining > 0 ? (
-          <p className="text-center text-sm text-muted-foreground" aria-live="polite">
+          <p className="text-center text-xs sm:text-sm text-muted-foreground py-1" aria-live="polite">
             ارسال دوباره کد تا {toFaDigits(resend.remaining)} ثانیه دیگر
           </p>
         ) : (
-          <Button variant="secondary" className="w-full" disabled={busy} onClick={() => void requestCode(true)}>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full py-4 rounded-xl font-medium"
+            disabled={busy}
+            onClick={() => void requestCode(true)}
+          >
             ارسال دوباره کد
           </Button>
         )}

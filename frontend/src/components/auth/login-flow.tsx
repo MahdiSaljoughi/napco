@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, KeyRound, ShieldCheck, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
@@ -170,12 +170,22 @@ export function LoginFlow() {
     return (
       <form
         noValidate
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-6 rounded-2xl bg-card text-card-foreground border border-border p-6 sm:p-7 shadow-sm"
         onSubmit={onMobileSubmit}
       >
-        <header className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold">ورود یا ثبت‌نام</h1>
-          <p className="text-muted-foreground">
+        <header className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center justify-center size-11 rounded-xl bg-primary/10 text-primary border border-primary/20">
+              <Smartphone className="size-5" />
+            </div>
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-muted text-muted-foreground">
+              مرحله ۱
+            </span>
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+            ورود یا ثبت‌نام
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
             شماره موبایل خود را وارد کنید تا کد تأیید برایتان پیامک شود.
           </p>
         </header>
@@ -194,14 +204,19 @@ export function LoginFlow() {
 
         <FormAlert message={error} />
 
-        <div className="flex flex-col gap-2">
-          <Button type="submit" size="lg" className="w-full" loading={busy}>
+        <div className="flex flex-col gap-2.5 pt-1">
+          <Button
+            type="submit"
+            className="w-full py-5 rounded-xl font-bold shadow-xs"
+            loading={busy}
+          >
             دریافت کد
           </Button>
           {canSkipToCode ? (
             <Button
+              type="button"
               variant="secondary"
-              className="w-full"
+              className="w-full py-4 rounded-xl"
               onClick={() => {
                 setError(null);
                 setCanSkipToCode(false);
@@ -218,14 +233,28 @@ export function LoginFlow() {
 
   if (step.name === "code") {
     return (
-      <form noValidate className="flex flex-col gap-6" onSubmit={onCodeSubmit}>
-        <header className="flex flex-col gap-2">
-          <h1 className="text-2xl font-bold">کد تأیید را وارد کنید</h1>
-          <p className="text-muted-foreground">
+      <form
+        noValidate
+        className="flex flex-col gap-6 rounded-2xl bg-card text-card-foreground border border-border p-6 sm:p-7 shadow-sm"
+        onSubmit={onCodeSubmit}
+      >
+        <header className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center justify-center size-11 rounded-xl bg-primary/10 text-primary border border-primary/20">
+              <ShieldCheck className="size-5" />
+            </div>
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-primary/10 text-primary">
+              مرحله ۲
+            </span>
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+            کد تأیید را وارد کنید
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
             کد شش‌رقمی به شماره{" "}
             <span
               dir="ltr"
-              className="inline-block font-medium text-foreground"
+              className="inline-block font-semibold text-foreground px-1.5 py-0.5 rounded-md bg-muted/80"
             >
               {formatMobile(mobile)}
             </span>{" "}
@@ -233,9 +262,10 @@ export function LoginFlow() {
           </p>
           <div>
             <Button
+              type="button"
               size="sm"
               variant="ghost"
-              className="-ms-2"
+              className="-ms-2 rounded-lg text-muted-foreground hover:text-foreground"
               onClick={() => {
                 setMobileInput(mobile);
                 backToMobile();
@@ -268,11 +298,11 @@ export function LoginFlow() {
           <FormAlert message={error} />
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 pt-1">
           <Button
             type="submit"
             size="lg"
-            className="w-full"
+            className="w-full py-5 rounded-xl font-bold shadow-xs"
             loading={busy}
             disabled={code.length !== OTP_LENGTH}
           >
@@ -281,15 +311,16 @@ export function LoginFlow() {
 
           {resend.remaining > 0 ? (
             <p
-              className="text-center text-sm text-muted-foreground"
+              className="text-center text-xs sm:text-sm text-muted-foreground py-1"
               aria-live="polite"
             >
               ارسال دوباره کد تا {toFaDigits(resend.remaining)} ثانیه دیگر
             </p>
           ) : (
             <Button
+              type="button"
               variant="secondary"
-              className="w-full"
+              className="w-full py-4 rounded-xl font-medium"
               disabled={busy}
               onClick={() => void requestCode(true)}
             >
@@ -304,12 +335,22 @@ export function LoginFlow() {
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-6 rounded-2xl bg-card text-card-foreground border border-border p-6 sm:p-7 shadow-sm"
       onSubmit={onPasswordSubmit}
     >
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">رمز عبور را وارد کنید</h1>
-        <p className="text-muted-foreground">
+      <header className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center justify-center size-11 rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <KeyRound className="size-5" />
+          </div>
+          <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-primary/10 text-primary">
+            تأیید دو مرحله‌ای
+          </span>
+        </div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+          رمز عبور را وارد کنید
+        </h1>
+        <p className="text-sm text-muted-foreground leading-relaxed">
           ورود دو مرحله‌ای برای حساب شما فعال است. کد تأیید درست بود؛ حالا رمز
           عبور حسابتان را بزنید.
         </p>
@@ -322,8 +363,9 @@ export function LoginFlow() {
             variant="warning"
           />
           <Button
+            type="button"
             size="lg"
-            className="w-full"
+            className="w-full py-5 rounded-xl font-bold"
             onClick={() => {
               setMobileInput(mobile);
               backToMobile();
@@ -349,24 +391,23 @@ export function LoginFlow() {
 
           <FormAlert message={error} />
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 pt-1">
             <Button
               type="submit"
-              size="lg"
-              className="w-full"
+              className="w-full py-5 rounded-xl font-bold shadow-xs"
               loading={busy}
               disabled={!password}
             >
               ورود
             </Button>
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between text-xs sm:text-sm pt-1">
               <Link
                 href={`/forgot-password?mobile=${encodeURIComponent(mobile)}`}
-                className="text-primary underline-offset-4 hover:underline"
+                className="text-primary font-medium underline-offset-4 hover:underline"
               >
                 رمز عبور را فراموش کرده‌ام
               </Link>
-              <span className="text-muted-foreground" aria-live="off">
+              <span className="text-muted-foreground font-mono" aria-live="off">
                 مهلت: {mmss(challenge.remaining)}
               </span>
             </div>

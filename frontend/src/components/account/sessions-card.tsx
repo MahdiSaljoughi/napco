@@ -1,6 +1,6 @@
 "use client";
 
-import { Monitor, Smartphone } from "lucide-react";
+import { Monitor, RefreshCw, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -20,11 +20,17 @@ import type { Session } from "@/lib/types";
 import { ConfirmDialog } from "./dialogs";
 import { toast } from "../ui/toast";
 
-function DeviceIcon({ name }: { name: string }) {
+function DeviceIcon({ name, active }: { name: string; active?: boolean }) {
   const mobile = /Android|iOS/i.test(name);
   const Icon = mobile ? Smartphone : Monitor;
   return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+    <span
+      className={`grid size-11 shrink-0 place-items-center rounded-xl border transition-colors ${
+        active
+          ? "border-primary/25 bg-primary/10 text-primary"
+          : "border-border/80 bg-card text-muted-foreground"
+      }`}
+    >
       <Icon className="size-5" />
     </span>
   );
@@ -73,7 +79,7 @@ export function SessionsCard({ reloadToken }: { reloadToken: number }) {
         title: "بستن نشست انجام نشد",
         description: errorMessage(e),
       });
-      reload(); // شاید قبلاً بسته شده باشد
+      reload();
     } finally {
       setRevoking(null);
     }
@@ -100,11 +106,16 @@ export function SessionsCard({ reloadToken }: { reloadToken: number }) {
   const others = sessions?.filter((s) => !s.current).length ?? 0;
 
   return (
-    <Card>
-      <CardHeader className="flex-row items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <CardTitle>دستگاه‌های وارد شده</CardTitle>
-          <CardDescription>
+    <Card
+      dir="rtl"
+      className="rounded-2xl border-border bg-card text-card-foreground shadow-xs"
+    >
+      <CardHeader className="flex-row items-start justify-between gap-4 border-b border-border/70 pb-5">
+        <div className="flex flex-col gap-1.5">
+          <CardTitle className="text-lg font-extrabold text-foreground">
+            دستگاه‌های وارد شده
+          </CardTitle>
+          <CardDescription className="text-sm text-muted-foreground leading-relaxed">
             اگر دستگاهی را نمی‌شناسید، همان را ببندید و رمز عبور حساب را عوض
             کنید.
           </CardDescription>
@@ -113,7 +124,7 @@ export function SessionsCard({ reloadToken }: { reloadToken: number }) {
           <Button
             size="sm"
             variant="outline"
-            className="shrink-0"
+            className="shrink-0 rounded-xl bg-background/70 px-3.5 font-semibold"
             onClick={() => {
               setOthersError(null);
               setConfirmOthers(true);
@@ -124,29 +135,35 @@ export function SessionsCard({ reloadToken }: { reloadToken: number }) {
         ) : null}
       </CardHeader>
 
-      <CardContent>
+      <CardContent className="pt-5">
         {loadError ? (
-          <Alert variant="destructive">
-            <AlertTitle>فهرست نشست‌ها بارگذاری نشد</AlertTitle>
-            <AlertDescription>{loadError}</AlertDescription>
+          <Alert variant="destructive" className="rounded-xl">
+            <AlertTitle className="font-bold">
+              فهرست نشست‌ها بارگذاری نشد
+            </AlertTitle>
+            <AlertDescription className="mt-1">{loadError}</AlertDescription>
             <Button
               size="sm"
               variant="outline"
-              className="mt-2 w-fit"
+              className="mt-3 w-fit gap-1.5 rounded-xl bg-background/80"
               onClick={reload}
             >
+              <RefreshCw className="size-3.5" />
               تلاش دوباره
             </Button>
           </Alert>
         ) : sessions === null ? (
           <ul
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3"
             aria-busy="true"
             aria-label="در حال بارگذاری نشست‌ها"
           >
             {[0, 1].map((i) => (
-              <li key={i} className="flex items-center gap-3">
-                <Skeleton className="size-10 rounded-xl" />
+              <li
+                key={i}
+                className="flex items-center gap-3.5 rounded-xl border border-border/60 bg-muted/25 p-3.5"
+              >
+                <Skeleton className="size-11 rounded-xl" />
                 <div className="flex flex-1 flex-col gap-2">
                   <Skeleton className="h-4 w-40 rounded-md" />
                   <Skeleton className="h-3 w-56 rounded-md" />
@@ -155,26 +172,42 @@ export function SessionsCard({ reloadToken }: { reloadToken: number }) {
             ))}
           </ul>
         ) : sessions.length === 0 ? (
-          <p className="text-muted-foreground">نشست فعالی پیدا نشد.</p>
+          <div className="rounded-xl border border-dashed border-border bg-muted/25 p-6 text-center text-sm text-muted-foreground">
+            نشست فعالی پیدا نشد.
+          </div>
         ) : (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col gap-3">
             {sessions.map((s) => (
               <li
                 key={s.id}
-                className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                className={`flex items-center gap-3.5 rounded-xl border p-3.5 transition-colors ${
+                  s.current
+                    ? "border-primary/25 bg-primary/5"
+                    : "border-border/80 bg-muted/35 hover:border-border"
+                }`}
               >
-                <DeviceIcon name={s.deviceName} />
-                <div className="flex min-w-0 flex-1 flex-col">
+                <DeviceIcon name={s.deviceName} active={s.current} />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{s.deviceName}</span>
+                    <span className="truncate font-bold text-foreground">
+                      {s.deviceName}
+                    </span>
                     {s.current ? (
-                      <Badge variant="default">این دستگاه</Badge>
+                      <Badge
+                        variant="default"
+                        className="rounded-lg px-2 py-0.5 text-xs font-semibold"
+                      >
+                        این دستگاه
+                      </Badge>
                     ) : null}
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground">
                     آخرین فعالیت {formatRelative(s.lastUsedAt)}
-                    <span className="mx-1.5">،</span>
-                    <span dir="ltr" className="inline-block">
+                    <span className="mx-1.5">•</span>
+                    <span
+                      dir="ltr"
+                      className="inline-block font-mono text-xs text-foreground/80"
+                    >
                       {s.ip}
                     </span>
                   </p>
@@ -183,6 +216,7 @@ export function SessionsCard({ reloadToken }: { reloadToken: number }) {
                   <Button
                     size="sm"
                     variant="destructive"
+                    className="rounded-xl px-3.5 font-semibold"
                     loading={revoking === s.id}
                     onClick={() => void revoke(s.id)}
                   >

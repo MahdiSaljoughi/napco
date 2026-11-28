@@ -1,6 +1,6 @@
 "use client";
 
-import { User as UserIcon } from "lucide-react";
+import { Calendar, User as UserIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import { formatMobile } from "@/lib/mobile";
@@ -16,21 +16,39 @@ export function ProfileHeader({ user }: { user: User }) {
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ");
 
   return (
-    <section className="flex items-center gap-4">
-      <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-        <UserIcon className="size-6" />
-      </span>
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h1 className="truncate text-2xl font-bold">
-          {fullName || (
-            <span dir="ltr" className="inline-block">
+    <section
+      dir="rtl"
+      className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xs sm:flex-row sm:items-center sm:p-6"
+    >
+      <div className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary shadow-2xs">
+        <UserIcon className="size-7" />
+        <span className="absolute -bottom-1 -start-1 size-3.5 rounded-full border-2 border-card bg-primary" />
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="truncate text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+            {fullName || (
+              <span dir="ltr" className="inline-block">
+                {formatMobile(user.mobile)}
+              </span>
+            )}
+          </h1>
+          <Badge className="rounded-lg px-2.5 py-0.5 text-xs font-semibold">
+            {ROLE_LABEL[user.role] ?? user.role}
+          </Badge>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground sm:text-sm">
+          {fullName ? (
+            <span dir="ltr" className="inline-block font-mono">
               {formatMobile(user.mobile)}
             </span>
-          )}
-        </h1>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge>{ROLE_LABEL[user.role] ?? user.role}</Badge>
-          <span>عضو از {formatDate(user.createdAt)}</span>
+          ) : null}
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar className="size-3.5 text-primary" />
+            عضو از {formatDate(user.createdAt)}
+          </span>
         </div>
       </div>
     </section>

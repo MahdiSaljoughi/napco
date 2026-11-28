@@ -26,26 +26,26 @@ export function validateNewPassword(password: string): string | null {
 }
 
 export function FormAlert({
-  message,
-  variant = "destructive",
-}: {
+                            message,
+                            variant = "destructive",
+                          }: {
   message: string | null;
   variant?: "destructive" | "warning" | "success" | "default";
 }) {
   if (!message) return null;
   return (
-    <Alert variant={variant}>
+    <Alert variant={variant} className="rounded-xl border shadow-2xs">
       <AlertDescription>{message}</AlertDescription>
     </Alert>
   );
 }
 
 function Field({
-  label,
-  error,
-  description,
-  children,
-}: {
+                 label,
+                 error,
+                 description,
+                 children,
+               }: {
   label: string;
   error?: string | null;
   description?: string;
@@ -56,14 +56,23 @@ function Field({
   const hint = error ?? description;
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className="text-sm font-semibold text-foreground">
+        {label}
+      </Label>
       {children({
         id,
         "aria-invalid": Boolean(error),
         "aria-describedby": hint ? hintId : undefined,
       })}
       {hint ? (
-        <p id={hintId} className={error ? "text-sm text-destructive" : "text-xs text-muted-foreground"}>
+        <p
+          id={hintId}
+          className={
+            error
+              ? "text-xs sm:text-sm font-medium text-destructive"
+              : "text-xs text-muted-foreground leading-relaxed"
+          }
+        >
           {hint}
         </p>
       ) : null}
@@ -72,12 +81,12 @@ function Field({
 }
 
 export function MobileField({
-  value,
-  onChange,
-  error,
-  disabled,
-  autoFocus,
-}: {
+                              value,
+                              onChange,
+                              error,
+                              disabled,
+                              autoFocus,
+                            }: {
   value: string;
   onChange: (v: string) => void;
   error?: string | null;
@@ -99,6 +108,7 @@ export function MobileField({
           disabled={disabled}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          className="h-11 rounded-xl bg-background/80 px-3.5 text-left font-mono tracking-wider transition-colors focus-visible:border-primary"
         />
       )}
     </Field>
@@ -106,16 +116,16 @@ export function MobileField({
 }
 
 export function PasswordField({
-  label,
-  value,
-  onChange,
-  error,
-  description,
-  autoComplete,
-  name,
-  disabled,
-  autoFocus,
-}: {
+                                label,
+                                value,
+                                onChange,
+                                error,
+                                description,
+                                autoComplete,
+                                name,
+                                disabled,
+                                autoFocus,
+                              }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -141,17 +151,17 @@ export function PasswordField({
             disabled={disabled}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            className="pe-10"
+            className="h-11 rounded-xl bg-background/80 pe-11 ps-3.5 font-mono transition-colors focus-visible:border-primary"
           />
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="absolute end-1 top-1/2 -translate-y-1/2"
+            className="absolute inset-s-1.5 top-1/2 -translate-y-1/2 rounded-lg text-muted-foreground hover:text-foreground"
             aria-label={visible ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
             onClick={() => setVisible((v) => !v)}
           >
-            {visible ? <EyeOff /> : <Eye />}
+            {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </Button>
         </div>
       )}
@@ -160,13 +170,13 @@ export function PasswordField({
 }
 
 export function OtpField({
-  value,
-  onChange,
-  onComplete,
-  invalid,
-  disabled,
-  autoFocus,
-}: {
+                           value,
+                           onChange,
+                           onComplete,
+                           invalid,
+                           disabled,
+                           autoFocus,
+                         }: {
   value: string;
   onChange: (v: string) => void;
   onComplete?: (v: string) => void;
@@ -175,7 +185,7 @@ export function OtpField({
   autoFocus?: boolean;
 }) {
   return (
-    <div dir="ltr" className="flex justify-center">
+    <div dir="ltr" className="flex justify-center py-1">
       <InputOTP
         maxLength={OTP_LENGTH}
         value={value}
@@ -189,13 +199,13 @@ export function OtpField({
         onChange={(v) => onChange(toEnglishDigits(v))}
         onComplete={(v) => onComplete?.(toEnglishDigits(v))}
       >
-        <InputOTPGroup>
+        <InputOTPGroup className="gap-1.5 *:data-[slot=input-otp-slot]:size-11 *:data-[slot=input-otp-slot]:rounded-xl *:data-[slot=input-otp-slot]:border-border *:data-[slot=input-otp-slot]:bg-background/80 *:data-[slot=input-otp-slot]:font-mono *:data-[slot=input-otp-slot]:text-base *:data-[slot=input-otp-slot]:font-bold">
           {[0, 1, 2].map((i) => (
             <InputOTPSlot key={i} index={i} aria-invalid={invalid} />
           ))}
         </InputOTPGroup>
-        <InputOTPSeparator />
-        <InputOTPGroup>
+        <InputOTPSeparator className="text-muted-foreground/70" />
+        <InputOTPGroup className="gap-1.5 *:data-[slot=input-otp-slot]:size-11 *:data-[slot=input-otp-slot]:rounded-xl *:data-[slot=input-otp-slot]:border-border *:data-[slot=input-otp-slot]:bg-background/80 *:data-[slot=input-otp-slot]:font-mono *:data-[slot=input-otp-slot]:text-base *:data-[slot=input-otp-slot]:font-bold">
           {[3, 4, 5].map((i) => (
             <InputOTPSlot key={i} index={i} aria-invalid={invalid} />
           ))}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { KeyRound, LogOut, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,9 +24,9 @@ import { toast } from "../ui/toast";
 type DialogName = "enable" | "disable" | "change" | "logout-all" | null;
 
 export function SecurityCard({
-  user,
-  onSessionsChanged,
-}: {
+                               user,
+                               onSessionsChanged,
+                             }: {
   user: User;
   onSessionsChanged: () => void;
 }) {
@@ -57,7 +58,6 @@ export function SecurityCard({
       ? "تکرار رمز عبور یکسان نیست"
       : null;
 
-  /** اجرای یک عملیات: خطا داخل دیالوگ نشان داده می‌شود، موفقیت دیالوگ را می‌بندد. */
   const run = async (
     action: () => Promise<void>,
     successTitle: string,
@@ -146,25 +146,38 @@ export function SecurityCard({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>امنیت حساب</CardTitle>
-        <CardDescription>
+    <Card
+      dir="rtl"
+      className="rounded-2xl border-border bg-card text-card-foreground shadow-xs"
+    >
+      <CardHeader className="gap-1.5 border-b border-border/70 pb-5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+            <ShieldCheck className="size-4" />
+          </div>
+          <CardTitle className="text-lg font-extrabold text-foreground">
+            امنیت حساب
+          </CardTitle>
+        </div>
+        <CardDescription className="text-sm text-muted-foreground leading-relaxed">
           ورود فقط با کد پیامکی انجام می‌شود. برای محافظت بیشتر، رمز عبور را هم
           لازم کنید.
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-1">
+      <CardContent className="flex flex-col gap-4 pt-5">
+        <div className="flex items-start justify-between gap-4 rounded-xl border border-border/80 bg-muted/35 p-4">
+          <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2">
-              <span className="font-medium">ورود دو مرحله‌ای</span>
-              <Badge variant={user.twoFactorEnabled ? "default" : "secondary"}>
+              <span className="font-bold text-foreground">ورود دو مرحله‌ای</span>
+              <Badge
+                variant={user.twoFactorEnabled ? "default" : "secondary"}
+                className="rounded-lg px-2 py-0.5 text-xs font-semibold"
+              >
                 {user.twoFactorEnabled ? "فعال" : "غیرفعال"}
               </Badge>
             </div>
-            <p className="max-w-md text-sm text-muted-foreground">
+            <p className="max-w-md text-xs sm:text-sm text-muted-foreground leading-relaxed">
               بعد از کد پیامکی، رمز عبور هم پرسیده می‌شود. با فعال‌سازی،
               نشست‌های دستگاه‌های دیگر بسته می‌شوند.
             </p>
@@ -177,27 +190,47 @@ export function SecurityCard({
         </div>
 
         {user.twoFactorEnabled ? (
-          <div className="flex items-center justify-between gap-4 border-t border-border pt-5">
-            <div className="flex flex-col gap-1">
-              <span className="font-medium">رمز عبور</span>
-              <p className="text-sm text-muted-foreground">
-                رمز فعلی را عوض کنید.
-              </p>
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-border/80 bg-muted/35 p-4 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary">
+                <KeyRound className="size-4" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="font-bold text-foreground">رمز عبور</span>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  رمز فعلی را عوض کنید.
+                </p>
+              </div>
             </div>
-            <Button variant="outline" onClick={() => open("change")}>
+            <Button
+              variant="outline"
+              onClick={() => open("change")}
+              className="rounded-xl bg-card px-4 font-semibold"
+            >
               تغییر رمز عبور
             </Button>
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-4 border-t border-border pt-5">
-          <div className="flex flex-col gap-1">
-            <span className="font-medium">خروج از همه‌ی دستگاه‌ها</span>
-            <p className="text-sm text-muted-foreground">
-              همه‌ی نشست‌ها از جمله همین دستگاه بسته می‌شوند.
-            </p>
+        <div className="flex flex-col justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-destructive/20 bg-destructive/10 text-destructive">
+              <LogOut className="size-4 rtl:-scale-x-100" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="font-bold text-foreground">
+                خروج از همه‌ی دستگاه‌ها
+              </span>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                همه‌ی نشست‌ها از جمله همین دستگاه بسته می‌شوند.
+              </p>
+            </div>
           </div>
-          <Button variant="destructive" onClick={() => open("logout-all")}>
+          <Button
+            variant="destructive"
+            onClick={() => open("logout-all")}
+            className="rounded-xl px-4 font-bold"
+          >
             خروج از همه
           </Button>
         </div>
