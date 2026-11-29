@@ -57,7 +57,7 @@ services:
     env_file:
       - .env.production
     environment:
-      NODE_ENV: production
+      NODE_ENV: ${BACKEND_NODE_ENV:-production}
       DB_HOST: db
       DB_PORT: 5432
       REDIS_HOST: redis
